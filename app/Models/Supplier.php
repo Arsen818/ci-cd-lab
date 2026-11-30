@@ -16,11 +16,7 @@ class Supplier extends Model
 
     public function products(): BelongsToMany
     {
-        return $this->belongsToMany(
-            WarehouseProduct::class,
-            'product_supplier',
-            'supplier_id',
-            'product_id'
-        )->withTimestamps();
+        return $this->belongsToMany(WarehouseProduct::class, 'product_supplier', 'supplier_id', 'product_id')
+            ->withTimestamps();
     }
 }
