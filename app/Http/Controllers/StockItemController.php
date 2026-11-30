@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreProductRequest;
 use App\Models\WarehouseProduct;
+use App\Services\WarehouseProductService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Gate;
 
 class StockItemController extends Controller
 {
@@ -23,35 +27,11 @@ class StockItemController extends Controller
         ], 200);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreProductRequest $request, WarehouseProductService $productService): JsonResponse
     {
-        $validated = $request->validate([
-            'category_id' => ['required', 'integer', 'exists:categories,id'],
-            'name' => ['required', 'string', 'min:2', 'max:255'],
-            'sku' => ['required', 'string', 'max:50', 'unique:products,sku'],
-            'price' => ['required', 'numeric', 'min:0'],
-            'stock_quantity' => ['nullable', 'integer', 'min:0'],
-            'location_zone' => ['nullable', 'string', 'max:50'],
-            'is_active' => ['nullable', 'boolean'],
-            'suppliers' => ['nullable', 'array'],
-            'suppliers.*' => ['integer', 'exists:suppliers,id'],
-        ]);
+        Gate::authorize('create', WarehouseProduct::class);
 
-        $product = WarehouseProduct::create([
-            'category_id' => $validated['category_id'],
-            'name' => $validated['name'],
-            'sku' => $validated['sku'],
-            'price' => (float) $validated['price'],
-            'stock_quantity' => (int) ($validated['stock_quantity'] ?? 0),
-            'location_zone' => $validated['location_zone'] ?? 'Zone-A1',
-            'is_active' => (bool) ($validated['is_active'] ?? true),
-        ]);
-
-        if (! empty($validated['suppliers'])) {
-            $product->suppliers()->sync($validated['suppliers']);
-        }
-
-        $product->load(['category:id,name,slug', 'suppliers:id,name']);
+        $product = $productService->createProduct($request->validated());
 
         return response()->json([
             'status' => 'created',
@@ -59,13 +39,27 @@ class StockItemController extends Controller
         ], 201);
     }
 
-    public function show(string $id): JsonResponse
+    public function show(WarehouseProduct $product): JsonResponse
     {
-        $product = WarehouseProduct::with(['category', 'suppliers'])->findOrFail((int) $id);
+        $product->load(['category', 'suppliers']);
 
         return response()->json([
             'status' => 'success',
             'data' => $product,
         ], 200);
+    }
+
+    public function destroy(WarehouseProduct $product): Response
+    {
+        Gate::authorize('delete', $product);
+
+        $product->delete();
+
+        return response()->noContent();
+    }
+
+    public function health(): JsonResponse
+    {
+        return response()->json(['status' => 'OK'], 200);
     }
 }
