@@ -25,6 +25,8 @@ class ProductController extends Controller
 
     public function create(): View
     {
+        $this->authorize('create', WarehouseProduct::class);
+
         $categories = Category::orderBy('name')->get();
         $suppliers = Supplier::orderBy('name')->get();
 
@@ -33,6 +35,8 @@ class ProductController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $this->authorize('create', WarehouseProduct::class);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'min:3', 'max:255'],
             'sku' => ['required', 'string', 'max:50', 'unique:products,sku'],
@@ -45,6 +49,7 @@ class ProductController extends Controller
         ]);
 
         $product = WarehouseProduct::create([
+            'user_id' => auth()->id(),
             'name' => $validated['name'],
             'sku' => $validated['sku'],
             'price' => $validated['price'],
@@ -72,6 +77,8 @@ class ProductController extends Controller
 
     public function edit(WarehouseProduct $catalog): View
     {
+        $this->authorize('update', $catalog);
+
         $categories = Category::orderBy('name')->get();
         $suppliers = Supplier::orderBy('name')->get();
         $catalog->load('suppliers');
@@ -81,6 +88,8 @@ class ProductController extends Controller
 
     public function update(Request $request, WarehouseProduct $catalog): RedirectResponse
     {
+        $this->authorize('update', $catalog);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'min:3', 'max:255'],
             'sku' => ['required', 'string', 'max:50', Rule::unique('products', 'sku')->ignore($catalog->id)],
@@ -111,6 +120,8 @@ class ProductController extends Controller
 
     public function destroy(WarehouseProduct $catalog): RedirectResponse
     {
+        $this->authorize('delete', $catalog);
+
         $catalog->delete();
 
         return redirect()

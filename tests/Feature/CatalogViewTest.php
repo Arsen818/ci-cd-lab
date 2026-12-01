@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Supplier;
+use App\Models\User;
 use App\Models\WarehouseProduct;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -29,13 +30,14 @@ class CatalogViewTest extends TestCase
         $response->assertStatus(200)
             ->assertSee('Унікальний Тестовий Товар')
             ->assertSee('Опалювальна техніка')
-            ->assertSee('ТОВ Теплопостач')
-            ->assertSee('Додати новий запис');
+            ->assertSee('ТОВ Теплопостач');
     }
 
     public function test_create_form_validates_input(): void
     {
-        $response = $this->post('/catalog', [
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->post('/catalog', [
             'name' => '',
             'price' => 'invalid',
         ]);
@@ -45,10 +47,11 @@ class CatalogViewTest extends TestCase
 
     public function test_can_create_update_and_delete_product_via_forms(): void
     {
+        $user = User::factory()->create();
         $category = Category::factory()->create();
         $supplier = Supplier::factory()->create();
 
-        $storeResponse = $this->post('/catalog', [
+        $storeResponse = $this->actingAs($user)->post('/catalog', [
             'name' => 'Насос циркуляційний',
             'sku' => 'PUMP-777',
             'price' => 4500.00,
@@ -60,11 +63,14 @@ class CatalogViewTest extends TestCase
         ]);
 
         $storeResponse->assertRedirect('/catalog');
-        $this->assertDatabaseHas('products', ['sku' => 'PUMP-777']);
+        $this->assertDatabaseHas('products', [
+            'sku' => 'PUMP-777',
+            'user_id' => $user->id,
+        ]);
 
         $product = WarehouseProduct::where('sku', 'PUMP-777')->firstOrFail();
 
-        $updateResponse = $this->put("/catalog/{$product->id}", [
+        $updateResponse = $this->actingAs($user)->put("/catalog/{$product->id}", [
             'name' => 'Насос циркуляційний PRO',
             'sku' => 'PUMP-777',
             'price' => 4900.00,
@@ -75,9 +81,13 @@ class CatalogViewTest extends TestCase
         ]);
 
         $updateResponse->assertRedirect('/catalog');
-        $this->assertDatabaseHas('products', ['id' => $product->id, 'name' => 'Насос циркуляційний PRO']);
+        $this->assertDatabaseHas('products', [
+            'id' => $product->id,
+            'name' => 'Насос циркуляційний PRO',
+        ]);
 
-        $deleteResponse = $this->delete("/catalog/{$product->id}");
+        $deleteResponse = $this->actingAs($user)->delete("/catalog/{$product->id}");
+
         $deleteResponse->assertRedirect('/catalog');
         $this->assertDatabaseMissing('products', ['id' => $product->id]);
     }

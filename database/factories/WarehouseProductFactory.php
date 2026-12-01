@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Category;
+use App\Models\User;
 use App\Models\WarehouseProduct;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -13,6 +14,7 @@ class WarehouseProductFactory extends Factory
     public function definition(): array
     {
         return [
+            'user_id' => User::factory(),
             'category_id' => Category::factory(),
             'name' => ucfirst(fake()->words(3, true)),
             'sku' => fake()->unique()->regexify('[A-Z]{3}-[0-9]{4}'),

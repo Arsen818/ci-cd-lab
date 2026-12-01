@@ -22,6 +22,8 @@ class SupplierController extends Controller
 
     public function create(): View
     {
+        $this->authorize('create', Supplier::class);
+
         $products = WarehouseProduct::orderBy('name')->get();
 
         return view('suppliers.create', compact('products'));
@@ -29,6 +31,8 @@ class SupplierController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $this->authorize('create', Supplier::class);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'min:2', 'max:255', 'unique:suppliers,name'],
             'contact_email' => ['nullable', 'email', 'max:255'],
@@ -61,6 +65,8 @@ class SupplierController extends Controller
 
     public function edit(Supplier $supplier): View
     {
+        $this->authorize('update', $supplier);
+
         $products = WarehouseProduct::orderBy('name')->get();
         $supplier->load('products');
 
@@ -69,6 +75,8 @@ class SupplierController extends Controller
 
     public function update(Request $request, Supplier $supplier): RedirectResponse
     {
+        $this->authorize('update', $supplier);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'min:2', 'max:255', Rule::unique('suppliers', 'name')->ignore($supplier->id)],
             'contact_email' => ['nullable', 'email', 'max:255'],
@@ -92,6 +100,8 @@ class SupplierController extends Controller
 
     public function destroy(Supplier $supplier): RedirectResponse
     {
+        $this->authorize('delete', $supplier);
+
         $supplier->delete();
 
         return redirect()
