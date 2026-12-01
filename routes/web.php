@@ -1,11 +1,18 @@
 <?php
 
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\ProductController;
 use App\Http\Controllers\StockItemController;
+use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\WebAuthController;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome')->name('home');
+Route::view('/', 'home')->name('home');
 Route::get('/health', [StockItemController::class, 'health'])->name('health');
+
+Route::resource('catalog', ProductController::class);
+Route::resource('categories', CategoryController::class);
+Route::resource('suppliers', SupplierController::class);
 
 Route::post('/login', [WebAuthController::class, 'login'])->name('login');
 Route::post('/logout', [WebAuthController::class, 'logout'])
