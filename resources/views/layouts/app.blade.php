@@ -14,22 +14,43 @@
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="mainNavbar">
-                <ul class="navbar-nav me-auto">
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">Головна</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('catalog.*') ? 'active' : '' }}" href="{{ route('catalog.index') }}">Каталог товарів</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('categories.*') ? 'active' : '' }}" href="{{ route('categories.index') }}">Категорії (1:M)</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('suppliers.*') ? 'active' : '' }}" href="{{ route('suppliers.index') }}">Постачальники (M:M)</a>
-                    </li>
-                </ul>
+    <ul class="navbar-nav me-auto">
+        <li class="nav-item">
+            <a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">Головна</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {{ request()->routeIs('catalog.*') ? 'active' : '' }}" href="{{ route('catalog.index') }}">Каталог товарів</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {{ request()->routeIs('categories.*') ? 'active' : '' }}" href="{{ route('categories.index') }}">Категорії (1:M)</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {{ request()->routeIs('suppliers.*') ? 'active' : '' }}" href="{{ route('suppliers.index') }}">Постачальники (M:M)</a>
+        </li>
+    </ul>
+
+    <ul class="navbar-nav ms-auto align-items-lg-center">
+        @guest
+            <li class="nav-item"><a class="nav-link" href="{{ route('login') }}">Увійти</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ route('register') }}">Реєстрація</a></li>
+        @endguest
+
+        @auth
+            <li class="nav-item me-2">
                 <a href="{{ route('catalog.create') }}" class="btn btn-outline-light btn-sm">+ Новий товар</a>
-            </div>
+            </li>
+            <li class="nav-item">
+                <span class="nav-link text-info fw-semibold">{{ Auth::user()->name }}</span>
+            </li>
+            <li class="nav-item">
+                <form action="{{ route('logout') }}" method="POST" class="d-inline">
+                    @csrf
+                    <button type="submit" class="btn btn-link nav-link">Вийти</button>
+                </form>
+            </li>
+        @endauth
+    </ul>
+</div>
         </div>
     </nav>
 

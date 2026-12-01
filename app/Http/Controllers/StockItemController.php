@@ -29,8 +29,6 @@ class StockItemController extends Controller
 
     public function store(StoreProductRequest $request, WarehouseProductService $productService): JsonResponse
     {
-        Gate::authorize('create', WarehouseProduct::class);
-
         $product = $productService->createProduct($request->validated());
 
         return response()->json([

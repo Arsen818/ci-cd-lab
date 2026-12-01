@@ -16,6 +16,7 @@ class WarehouseProduct extends Model
     protected $table = 'products';
 
     protected $fillable = [
+        'user_id',
         'category_id',
         'name',
         'sku',
@@ -24,6 +25,11 @@ class WarehouseProduct extends Model
         'location_zone',
         'is_active',
     ];
+
+    public function owner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
 
     protected $casts = [
         'price' => 'float',

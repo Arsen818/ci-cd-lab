@@ -9,13 +9,28 @@ use App\Models\WarehouseProduct;
 
 class WarehouseProductPolicy
 {
-    public function create(?User $user): bool
+    public function viewAny(?User $user): bool
     {
-        return $user !== null || request()->hasHeader('X-App-Client');
+        return true;
+    }
+
+    public function view(?User $user, WarehouseProduct $product): bool
+    {
+        return true;
+    }
+
+    public function create(User $user): bool
+    {
+        return true;
+    }
+
+    public function update(User $user, WarehouseProduct $product): bool
+    {
+        return $user->id === $product->user_id;
     }
 
     public function delete(User $user, WarehouseProduct $product): bool
     {
-        return $user->id !== null;
+        return $user->id === $product->user_id;
     }
 }
