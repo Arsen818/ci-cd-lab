@@ -1,37 +1,26 @@
 <?php
 
-use App\Http\Controllers\Api\AuthController;
-use App\Http\Controllers\Api\CategoryApiController;
-use App\Http\Controllers\Api\ProductApiController;
-use App\Http\Controllers\Api\SupplierApiController;
+use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\CategoryApiController;
+use App\Http\Controllers\Api\V1\ProductApiController;
+use App\Http\Controllers\Api\V1\SupplierApiController;
+use App\Http\Controllers\HealthCheckController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('v1')->group(function (): void {
-    Route::post('/register', [AuthController::class, 'register']);
-    Route::post('/login', [AuthController::class, 'login']);
+Route::get('/health', HealthCheckController::class)->name('api.health');
 
-    Route::get('/products', [ProductApiController::class, 'index']);
-    Route::get('/products/{product}', [ProductApiController::class, 'show']);
+Route::prefix('v1')->name('api.v1.')->group(function (): void {
+    Route::post('/register', [AuthController::class, 'register'])->name('register');
+    Route::post('/login', [AuthController::class, 'login'])->name('login');
 
-    Route::get('/categories', [CategoryApiController::class, 'index']);
-    Route::get('/categories/{category}', [CategoryApiController::class, 'show']);
-
-    Route::get('/suppliers', [SupplierApiController::class, 'index']);
-    Route::get('/suppliers/{supplier}', [SupplierApiController::class, 'show']);
+    Route::apiResource('products', ProductApiController::class)->only(['index', 'show']);
+    Route::apiResource('categories', CategoryApiController::class)->only(['index', 'show']);
+    Route::apiResource('suppliers', SupplierApiController::class)->only(['index', 'show']);
 
     Route::middleware('auth:sanctum')->group(function (): void {
-        Route::post('/logout', [AuthController::class, 'logout']);
-
-        Route::post('/products', [ProductApiController::class, 'store']);
-        Route::put('/products/{product}', [ProductApiController::class, 'update']);
-        Route::delete('/products/{product}', [ProductApiController::class, 'destroy']);
-
-        Route::post('/categories', [CategoryApiController::class, 'store']);
-        Route::put('/categories/{category}', [CategoryApiController::class, 'update']);
-        Route::delete('/categories/{category}', [CategoryApiController::class, 'destroy']);
-
-        Route::post('/suppliers', [SupplierApiController::class, 'store']);
-        Route::put('/suppliers/{supplier}', [SupplierApiController::class, 'update']);
-        Route::delete('/suppliers/{supplier}', [SupplierApiController::class, 'destroy']);
+        Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+        Route::apiResource('products', ProductApiController::class)->except(['index', 'show']);
+        Route::apiResource('categories', CategoryApiController::class)->except(['index', 'show']);
+        Route::apiResource('suppliers', SupplierApiController::class)->except(['index', 'show']);
     });
 });
