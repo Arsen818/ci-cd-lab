@@ -1,5 +1,8 @@
 name: PHP CI Application
 
+env:
+  SENTRY_LARAVEL_DSN: ""
+
 on:
   push:
     branches: ["main"]
